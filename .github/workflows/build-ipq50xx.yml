@@ -334,6 +334,24 @@ jobs:
           [[ -f "$out/packages/packages.adb" ]] || { echo "::error::no package index"; exit 1; }
           compgen -G "$out/packages/kmod-wireguard-*.apk" >/dev/null \
             || { echo "::error::kmod-wireguard missing from the repository"; exit 1; }
+            
+          # AmneziaWG kernel module and its runtime dependencies.
+          for pkg in \
+            kmod-amneziawg \
+            kmod-udptunnel4 \
+            kmod-udptunnel6 \
+            kmod-crypto-lib-chacha20poly1305 \
+            kmod-crypto-lib-curve25519; do
+            compgen -G "$out/packages/${pkg}-*.apk" >/dev/null \
+              || { echo "::error::$pkg missing from the repository"; exit 1; }
+          done
+
+          # AmneziaWG userspace packages and Russian LuCI translation.
+          for pkg in amneziawg-tools luci-proto-amneziawg luci-i18n-amneziawg-ru; do
+            compgen -G "$out/packages/${pkg}-*.apk" >/dev/null \
+              || { echo "::error::$pkg missing from the repository"; exit 1; }
+          done
+          
           compgen -G "$out/packages/luci-app-nss-*.apk" >/dev/null \
             || { echo "::error::luci-app-nss missing from the repository"; exit 1; }
           # one luci-i18n-nss-<lang> per translation in the tree; a po/<lang> without its
