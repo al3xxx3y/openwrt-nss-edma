@@ -294,7 +294,7 @@ jobs:
           CCACHE_DIR="$PWD/.ccache" staging_dir/host/bin/ccache -s || true
           df -h / | tail -1
 
-      - name: Add luci-app-nss and wpad-mesh-mbedtls to the build's repository
+      - name: Add NSS, AmneziaWG and wpad-mesh-mbedtls to the build's repository
         run: |
           set -euo pipefail
           # The base feed directory is not published; the image lists only this build's target
@@ -307,6 +307,20 @@ jobs:
           if grep -q '^CONFIG_PACKAGE_wpad-mesh-mbedtls=[my]' .config; then
             cp bin/packages/*/base/wpad-mesh-mbedtls-*.apk "bin/targets/${TARGET}/packages/"
           fi
+
+          # AmneziaWG userspace packages and Russian LuCI translation.
+          find bin/packages -type f \( \
+            -name 'amneziawg-tools-*.apk' -o \
+            -name 'luci-proto-amneziawg-*.apk' -o \
+            -name 'luci-i18n-amneziawg-ru-*.apk' \
+          \) -exec cp -t "bin/targets/${TARGET}/packages/" {} +
+
+          # Fail early if any requested AmneziaWG userspace package is missing.
+          for pkg in amneziawg-tools luci-proto-amneziawg luci-i18n-amneziawg-ru; do
+            compgen -G "bin/targets/${TARGET}/packages/${pkg}-*.apk" >/dev/null \
+              || { echo "::error::$pkg missing from the build repository"; exit 1; }
+          done
+
           make package/index
 
       - name: Check the output
