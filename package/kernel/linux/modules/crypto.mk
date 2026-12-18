@@ -641,7 +641,7 @@ define KernelPackage/crypto-lib-curve25519
   HIDDEN:=1
   FILES:= \
 	$(LINUX_DIR)/lib/crypto/libcurve25519.ko
-  $(call AddDepends/crypto,+kmod-crypto-kpp)
+  $(call AddDepends/crypto)
 endef
 
 $(eval $(call KernelPackage,crypto-lib-curve25519))
